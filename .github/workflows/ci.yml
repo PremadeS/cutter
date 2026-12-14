@@ -453,6 +453,8 @@ jobs:
         ln -sf "$PWD/cutter-deps/pyside/share/PySide6/"* "$PWD/cutter-deps/pyside/"
         set -euo pipefail
         export PATH="$(brew --prefix ${{ matrix.llvm }})/bin:$PATH"
+        # shiboken6 from cutter-deps links to llvm@20's libclang
+        export DYLD_LIBRARY_PATH="$(brew --prefix ${{ matrix.llvm }})/lib:${DYLD_LIBRARY_PATH:-}"
         mkdir build
         cd build
         PACKAGE_NAME=Cutter-${PACKAGE_ID}-macOS-${{ matrix.arch }}
