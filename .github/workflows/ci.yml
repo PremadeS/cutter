@@ -418,6 +418,27 @@ jobs:
     - uses: actions/setup-python@v6
       with:
         python-version: ${{ matrix.python-version }}
+    - name: ccache
+      if: contains(matrix.os, 'macos')
+      run: |
+        CCACHE_VERSION=4.14.2
+        curl -sSL --retry 3 -o "$RUNNER_TEMP/ccache.tar.gz" \
+          "https://github.com/ccache/ccache/releases/download/v$CCACHE_VERSION/ccache-$CCACHE_VERSION-darwin.tar.gz"
+        mkdir -p "$RUNNER_TEMP/ccache"
+        tar xf "$RUNNER_TEMP/ccache.tar.gz" -C "$RUNNER_TEMP/ccache" --strip-components=1
+        echo "$RUNNER_TEMP/ccache" >> "$GITHUB_PATH"
+        echo "CCACHE_DIR=$GITHUB_WORKSPACE/.ccache" >> "$GITHUB_ENV"
+        echo "CCACHE_BASEDIR=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+        echo "CCACHE_MAXSIZE=3G" >> "$GITHUB_ENV"
+        # cmake picks these up for cutter and rz-ghidra, meson uses ccache on its own
+        echo "CMAKE_C_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
+        echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
+    - uses: actions/cache@v6
+      if: contains(matrix.os, 'macos')
+      with:
+        path: .ccache
+        key: ccache-${{ matrix.name }}-${{ github.sha }}
+        restore-keys: ccache-${{ matrix.name }}-
     - name: homebrew dependencies
       if: contains(matrix.os, 'macos')
       timeout-minutes: 30
@@ -487,6 +508,7 @@ jobs:
         echo killing XProtectBehaviorService; sudo pkill -9 XProtect >/dev/null || true;
         echo waiting for XProtectBehaviorService kill; while pgrep XProtect; do sleep 3; done;
         retry make package
+        ccache -s
         export CUTTER_VERSION=$(python3 ../scripts/get_version.py)
         echo PACKAGE_NAME=${PACKAGE_NAME}.dmg >> $GITHUB_ENV
         echo PACKAGE_PATH=build/${PACKAGE_NAME}.dmg >> $GITHUB_ENV
