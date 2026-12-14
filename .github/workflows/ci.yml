@@ -400,10 +400,12 @@ jobs:
           - name: macos-x86_64
             os: macos-15-intel # Must be an x86_64 image: https://github.com/actions/runner-images#available-images
             arch: x86_64
+            llvm: llvm@18
             package: true
           - name: macos-arm64
             os: macos-15
             arch: arm64
+            llvm: llvm@20
             package: true
             output-id: artifact_macos
       # Prevent one job from pausing the rest
@@ -423,7 +425,9 @@ jobs:
         rm /usr/local/bin/2to3* # symlink to some kind of existing python2.7 installation conflicts with brew python3 which gets installed as indirect dependency
         brew install pkg-config || brew link --overwrite pkgconf
         brew install kadwanev/brew/retry
-        brew install llvm@20 && brew link llvm@20
+        if [ "${{ matrix.arch }}" = "arm64" ]; then
+          brew install llvm@20 && brew link llvm@20
+        fi
     - name: py dependencies
       run: |
         pip install --no-cache-dir meson
@@ -448,7 +452,7 @@ jobs:
         source cutter-deps/env.sh
         ln -sf "$PWD/cutter-deps/pyside/share/PySide6/"* "$PWD/cutter-deps/pyside/"
         set -euo pipefail
-        export PATH="$(brew --prefix llvm@20)/bin:$PATH"
+        export PATH="$(brew --prefix ${{ matrix.llvm }})/bin:$PATH"
         mkdir build
         cd build
         PACKAGE_NAME=Cutter-${PACKAGE_ID}-macOS-${{ matrix.arch }}
