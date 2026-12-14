@@ -455,6 +455,8 @@ jobs:
         export PATH="$(brew --prefix ${{ matrix.llvm }})/bin:$PATH"
         # shiboken6 from cutter-deps links to llvm@20's libclang
         export DYLD_LIBRARY_PATH="$(brew --prefix ${{ matrix.llvm }})/lib:${DYLD_LIBRARY_PATH:-}"
+        # llvm-ar 18 can't read LTO objects from the newer apple clang, use apple's ar
+        export AR=/usr/bin/ar
         mkdir build
         cd build
         PACKAGE_NAME=Cutter-${PACKAGE_ID}-macOS-${{ matrix.arch }}
