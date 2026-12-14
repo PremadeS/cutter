@@ -449,7 +449,7 @@ jobs:
         source cutter-deps/env.sh
         ln -sf "$PWD/cutter-deps/pyside/share/PySide6/"* "$PWD/cutter-deps/pyside/"
         set -euo pipefail
-        export PATH=/usr/local/opt/llvm/bin:$PATH
+        export PATH="$(brew --prefix llvm@20)/bin:$PATH"
         mkdir build
         cd build
         PACKAGE_NAME=Cutter-${PACKAGE_ID}-macOS-${{ matrix.arch }}
