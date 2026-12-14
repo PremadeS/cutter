@@ -419,13 +419,8 @@ jobs:
     - name: homebrew dependencies
       if: contains(matrix.os, 'macos')
       timeout-minutes: 30
-      env:
-        HOMEBREW_NO_AUTO_UPDATE: 1
-        HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
       run: |
-        cd scripts
         rm /usr/local/bin/2to3* # symlink to some kind of existing python2.7 installation conflicts with brew python3 which gets installed as indirect dependency
-        brew bundle --verbose
         brew install pkg-config || brew link --overwrite pkgconf
         brew install kadwanev/brew/retry
         brew install llvm@20 && brew link llvm@20
