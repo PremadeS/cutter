@@ -45,7 +45,8 @@ jobs:
     - name: Set Up Python
       uses: actions/setup-python@v6
       with:
-        python-version: 3.12.x
+        # Not 3.12: cutter-deps/env.sh would make it load the older bundled libpython3.12.
+        python-version: 3.11.x
 
     - name: Install Dependencies
       run: |
